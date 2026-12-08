@@ -86,6 +86,9 @@ test('opens and closes an overlay, returning focus to its trigger', async ({
         .locator('cds-modal')
         .getByRole('button', { name: 'Close', exact: true })
     ).toBeFocused();
+    // The Close button's tooltip handles Escape first while it is open.
+    await overlay.focus();
+    await expect(overlay).toBeFocused();
   }
   await page.keyboard.press('Escape');
   await expect(overlay).toBeHidden();
