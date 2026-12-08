@@ -17,6 +17,10 @@ export const apps = {
     port: 4104,
     command: 'yarn workspace @carbon-next-test/web-components-webpack preview',
   },
+  'angular-cli': {
+    port: 4105,
+    command: 'yarn workspace @carbon-next-test/angular-cli preview',
+  },
 };
 
 const selected = process.env.APPS?.split(',') ?? Object.keys(apps);
@@ -27,6 +31,9 @@ export default defineConfig({
   use: { trace: 'retain-on-failure' },
   projects: selected.map((name) => ({
     name,
+    ...(name === 'angular-cli'
+      ? { testMatch: 'angular.spec.js' }
+      : { testIgnore: 'angular.spec.js' }),
     use: {
       ...devices['Desktop Chrome'],
       baseURL: `http://localhost:${apps[name].port}`,

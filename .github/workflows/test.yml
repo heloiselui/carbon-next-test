@@ -118,7 +118,7 @@ jobs:
       matrix:
         include:
           - react: 19
-            apps: react-vite,react-nextjs,web-components-vite,web-components-webpack,styles-sass
+            apps: react-vite,react-nextjs,web-components-vite,web-components-webpack,angular-cli,styles-sass
           # Next.js 16 requires React 19, and the other apps do not use React.
           - react: 18
             apps: react-vite

@@ -21,6 +21,7 @@ This repo adds focused integration checks against the published packages.
 | React + Next.js          | `apps/react-nextjs`           | App Router build, server rendering, hydration                                                                                                                                                                                                                   |
 | Web Components + Vite    | `apps/web-components-vite`    | TypeScript, production build, element registration, browser smoke tests                                                                                                                                                                                         |
 | Web Components + webpack | `apps/web-components-webpack` | webpack 5 with `sass-loader`, browser smoke tests                                                                                                                                                                                                               |
+| Angular CLI              | `apps/angular-cli`            | Angular 21 production build with strict templates; wrapper and Web Components coexistence, registration, Angular forms, and dynamic table composition                                                                                                           |
 | Sass                     | `apps/styles-sass`            | `@carbon/styles`, `@carbon/react`, `@carbon/elements`, grid, type, and every theme compile; custom `$prefix` is applied everywhere; Sass deprecations are reported                                                                                              |
 
 The browser checks exercise overlay closing and focus restoration, menu actions
@@ -53,6 +54,17 @@ node .yarn/releases/yarn-4.10.3.cjs install
 ```
 
 ## Choosing what to test
+
+### Angular integration
+
+```sh
+yarn test:angular
+```
+
+Builds the Angular app and tests registration, coexistence with Web Components,
+Angular forms and dynamic table rows. These checks also run in CI.
+
+### Release selection
 
 `scripts/use-carbon.mjs` writes `carbon-release.json` and the Yarn catalog in
 `.yarnrc.yml`. Every workspace depends on Carbon through `catalog:`, so all

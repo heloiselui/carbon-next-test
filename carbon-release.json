@@ -6,6 +6,7 @@
   "gitRef": "v12.0.0-alpha.30",
   "react": 19,
   "packages": {
+    "@carbon/angular": "1.0.0-alpha.21",
     "@carbon/cli": "12.0.0-alpha.6",
     "@carbon/colors": "12.0.0-alpha.9",
     "@carbon/elements": "12.0.0-alpha.14",

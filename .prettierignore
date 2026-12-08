@@ -3,6 +3,7 @@
 reports/
 dist/
 .next/
+.angular/
 test-results/
 playwright-report/
 carbon-tarballs/

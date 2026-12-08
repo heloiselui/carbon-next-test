@@ -4,6 +4,7 @@
   "releaseTagPrefix": "v12.",
   "defaultTag": "v12-beta",
   "packages": [
+    { "name": "@carbon/angular", "dir": "angular", "nodeLoad": false },
     { "name": "@carbon/cli", "dir": "cli" },
     { "name": "@carbon/colors", "dir": "colors" },
     { "name": "@carbon/elements", "dir": "elements" },

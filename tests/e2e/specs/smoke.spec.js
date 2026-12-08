@@ -1,37 +1,9 @@
 import { expect, test as base } from '@playwright/test';
 import { expectRegisteredElements } from '../support/registration.js';
+import { watchForErrors } from '../support/page-errors.js';
 
 const isWebComponents = (projectName) =>
   projectName.startsWith('web-components');
-
-/** Fails the test on uncaught errors, console errors, and failed requests. */
-function watchForErrors(page) {
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
-  page.on('console', (message) => {
-    if (
-      message.type() === 'error' &&
-      !message.text().startsWith('Failed to load resource')
-    ) {
-      errors.push(`console: ${message.text()}`);
-    }
-  });
-  page.on('response', (response) => {
-    const url = response.url();
-    // Font URLs are left unresolved by some bundlers; see the README.
-    if (response.status() >= 400 && !/\.woff2?$/.test(url)) {
-      errors.push(`${response.status()}: ${url}`);
-    }
-  });
-  page.on('requestfailed', (request) => {
-    if (['script', 'stylesheet'].includes(request.resourceType())) {
-      errors.push(
-        `requestfailed: ${request.url()}: ${request.failure()?.errorText}`
-      );
-    }
-  });
-  return errors;
-}
 
 const test = base.extend({
   page: async ({ page }, use, testInfo) => {

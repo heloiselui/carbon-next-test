@@ -20,6 +20,7 @@
     "test:contract": "yarn workspace @carbon-next-test/contract test",
     "test:unit": "yarn workspace @carbon-next-test/react-vite test",
     "test:e2e": "yarn workspace @carbon-next-test/e2e test",
+    "test:angular": "yarn workspace @carbon-next-test/angular-cli build && APPS=angular-cli yarn test:e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
