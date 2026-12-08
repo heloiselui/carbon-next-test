@@ -16,14 +16,14 @@ The update job runs only in `carbon-design-system/carbon-next-test` when
    write** permissions.
 2. Add `APP_ID` and `APP_PRIVATE_KEY` as GitHub Actions repository secrets.
 3. Add `ENABLE_DEPENDENCY_UPDATES` as a GitHub Actions repository variable and
-   set it to `true`. This enables scheduled, manual, and release-event updates.
-4. Run **Update Carbon** manually. Leave `ref` empty to use `v12-alpha`, or
-   enter a published tag such as `v12.0.0-alpha.10`.
+   set it to `true`. This enables release-event and manual updates.
+4. Run **Update Carbon** manually. Leave `ref` empty to use `v12-beta`, or enter
+   a published tag such as `v12.0.0-beta.0`.
 
 The job checks out `main`, checks that all required package versions are on npm,
 and updates the catalog and lockfile. It opens or updates a PR from
-`chore/update-carbon-alpha` to `main`. If there is no change, no new PR is
-needed. The App token lets tests run when the update PR is opened or updated.
+`chore/update-carbon` to `main`. If there is no change, no new PR is needed. The
+App token lets tests run when the update PR is opened or updated.
 
 Once you have checked that CI works, add `Report` as a required check in the
 rules for `main`. This blocks merging while that check fails.
@@ -40,54 +40,33 @@ Secrets:
 
 Slack notifications are off unless `ENABLE_SLACK_NOTIFICATIONS` is `true`. To
 enable them, add that repository variable and the `SLACK_WEBHOOK_URL` secret.
-The test workflow sends failure notices for pushes to `main` and manual runs in
-the official repo. It does not send notices for PR runs.
-
-Leave `ENABLE_UPSTREAM_STATUS` unset. Posting a commit status back to Carbon is
-not connected to the current workflow triggers. `CARBON_REPO_TOKEN` is not
-needed for the current flow.
+The test workflow sends failure notices for pushes to `main`, manual runs, and
+upstream release events in the official repo. It does not send notices for PR
+runs. Because `next` publishes on every push, a known upstream failure produces
+a notice for every release until it is fixed.
 
 ## Connecting upstream
 
-The update workflow accepts `carbon-published` events when updates are enabled.
-Carbon must send this event after the alpha packages are published. The hourly
-check also finds releases without this event.
+After each v12 beta publish, the `notify-carbon-next-test` job in Carbon's
+`release.yml` sends a `carbon-published` event to this repo with the release
+tag, such as `v12.0.0-beta.0`. It authenticates as the `carbon-automation`
+GitHub App, which is installed on this repo. Nothing is written back to Carbon.
 
-### After each release
+The event starts two workflows. Both reject anything that is not a v12 alpha or
+beta tag.
 
-Add these steps to the end of the `build` job in upstream
-`.github/workflows/release.yml`, after `Publish packages`. They need the GitHub
-App already used upstream to be installed on this repository.
+- **Test Carbon next** tests that release (`--ref <tag>`).
+- **Update Carbon** opens or updates the dependency update PR (see
+  [Automatic dependency updates](#automatic-dependency-updates)).
 
-```yaml
-- name: Generate token for carbon-next-test
-  if: env.DIST_TAG == 'v12-alpha'
-  id: next_test_token
-  uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
-  with:
-    app-id: ${{ secrets.APP_ID }}
-    private-key: ${{ secrets.APP_PRIVATE_KEY }}
-    repositories: carbon-next-test
+There is no scheduled check. If an event is missed, the next release's event
+catches up, or run either workflow manually.
 
-- name: Request a dependency update
-  if: env.DIST_TAG == 'v12-alpha'
-  env:
-    GH_TOKEN: ${{ steps.next_test_token.outputs.token }}
-  run: |
-    gh api repos/carbon-design-system/carbon-next-test/dispatches \
-      -f event_type=carbon-published \
-      -f "client_payload[ref]=${{ github.ref_name }}" \
-      -f "client_payload[sha]=${{ github.sha }}"
-```
+`repository_dispatch` starts workflows from the default branch only, so changes
+to these workflows apply to release events once they are on `main`.
 
-### Published and unpublished commits
+### Unpublished commits
 
-When package changes on `next` produce an alpha release, `next-release.yml`
-creates the tag and `release.yml` publishes the packages. The same
-`carbon-published` event can request an update after publication succeeds.
-
-For unpublished packages, run the tests locally with `--tarballs <dir>` and
-`--git-ref <source-tag-or-commit>`. Follow the
-[README](../README.md#running-locally) for installation and test commands. The
-current workflows do not accept a `carbon-tarballs` event or download tarballs
-from an upstream workflow run.
+CI tests published releases only. For unpublished packages, run the tests
+locally with `--tarballs <dir>` and `--git-ref <source-tag-or-commit>`. Follow
+the [README](../README.md#running-locally) for installation and test commands.

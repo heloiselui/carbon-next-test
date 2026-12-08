@@ -2,10 +2,10 @@
 /**
  * Pins every @carbon/* package to a single release set.
  *
- *   node scripts/use-carbon.mjs --tag v12-alpha
- *   node scripts/use-carbon.mjs --ref v12.0.0-alpha.5
+ *   node scripts/use-carbon.mjs --tag v12-beta
+ *   node scripts/use-carbon.mjs --ref v12.0.0-beta.0
  *   node scripts/use-carbon.mjs --tarballs ./carbon-tarballs
- *   node scripts/use-carbon.mjs --tag v12-alpha --react 18
+ *   node scripts/use-carbon.mjs --tag v12-beta --react 18
  *   node scripts/use-carbon.mjs --release carbon-release.json --react 18
  *
  * --tag       npm dist-tag, resolved per package

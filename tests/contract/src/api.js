@@ -32,12 +32,12 @@ export async function previousVersion(name, current) {
     { headers: { accept: 'application/vnd.npm.install-v1+json' } }
   );
   const { versions } = await response.json();
-  const preid = semver.prerelease(current)?.[0];
+  // Any earlier version of the same major, so the first beta is compared
+  // with the last alpha.
   const candidates = Object.keys(versions).filter(
     (version) =>
       semver.lt(version, current) &&
-      semver.major(version) === semver.major(current) &&
-      semver.prerelease(version)?.[0] === preid
+      semver.major(version) === semver.major(current)
   );
   return candidates.sort(semver.rcompare)[0] ?? null;
 }

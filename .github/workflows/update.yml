@@ -1,14 +1,12 @@
 name: Update Carbon
 
 on:
-  schedule:
-    - cron: '23 * * * *'
   repository_dispatch:
     types: [carbon-published]
   workflow_dispatch:
     inputs:
       ref:
-        description: Published upstream alpha tag (empty uses v12-alpha)
+        description: Published upstream release tag (empty uses v12-beta)
         type: string
         required: false
 
@@ -41,14 +39,14 @@ jobs:
           REF: ${{ inputs.ref || github.event.client_payload.ref }}
         run: |
           if [ -z "$REF" ]; then
-            node scripts/use-carbon.mjs --tag v12-alpha
+            node scripts/use-carbon.mjs --tag v12-beta
             REF=$(node -p "JSON.parse(require('node:fs').readFileSync('carbon-release.json', 'utf8')).gitRef || ''")
           fi
-          if [[ ! "$REF" =~ ^v12\.[0-9]+\.[0-9]+-alpha\.[0-9]+$ ]]; then
-            echo 'Expected a published v12 alpha tag' >&2
+          if [[ ! "$REF" =~ ^v12\.[0-9]+\.[0-9]+-(alpha|beta)\.[0-9]+$ ]]; then
+            echo 'Expected a published v12 alpha or beta tag' >&2
             exit 1
           fi
-          # Store a fixed release ref even when polling the moving npm tag.
+          # Store a fixed release ref even when reading the moving npm tag.
           node scripts/use-carbon.mjs --ref "$REF"
           printf 'ref=%s\n' "$REF" >> "$GITHUB_OUTPUT"
       - name: Update lockfile
@@ -71,7 +69,7 @@ jobs:
         with:
           token: ${{ steps.token.outputs.token }}
           base: main
-          branch: chore/update-carbon-alpha
+          branch: chore/update-carbon
           author:
             github-actions[bot]
             <41898282+github-actions[bot]@users.noreply.github.com>
