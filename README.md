@@ -48,7 +48,7 @@ command with `APPS=react-vite,web-components-vite` to limit it to some apps.
 To update the Carbon packages under test:
 
 ```sh
-node scripts/use-carbon.mjs --tag v12-alpha   # or --ref v12.0.0-alpha.5
+node scripts/use-carbon.mjs --tag v12-beta   # or --ref v12.0.0-beta.0
 node .yarn/releases/yarn-4.10.3.cjs install
 ```
 
@@ -58,13 +58,13 @@ node .yarn/releases/yarn-4.10.3.cjs install
 `.yarnrc.yml`. Every workspace depends on Carbon through `catalog:`, so all
 packages come from one release.
 
-| Option                  | Tests                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------ |
-| `--tag v12-alpha`       | The version each package has under an npm dist-tag (default)                         |
-| `--ref v12.0.0-alpha.5` | The versions in each `package.json` at an upstream git ref, which must all be on npm |
-| `--tarballs <dir>`      | Unpublished `npm pack` output, for testing commits before they are released          |
-| `--release <file>`      | A `carbon-release.json` from an earlier run, so CI jobs share one set                |
-| `--react 18`            | React 18 instead of 19                                                               |
+| Option                 | Tests                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| `--tag v12-beta`       | The version each package has under an npm dist-tag (default)                         |
+| `--ref v12.0.0-beta.0` | The versions in each `package.json` at an upstream git ref, which must all be on npm |
+| `--tarballs <dir>`     | Unpublished `npm pack` output, for testing commits before they are released          |
+| `--release <file>`     | A `carbon-release.json` from an earlier run, so CI jobs share one set                |
+| `--react 18`           | React 18 instead of 19                                                               |
 
 Only direct dependencies are pinned. Each package's own `@carbon/*` dependencies
 resolve from the ranges it declares, as they would for a consumer, so a stale
@@ -77,8 +77,8 @@ The packages under test are listed in `carbon.config.json`.
 ## Public API removals
 
 The API diff fails when a release removes an export, custom element, attribute,
-or Sass module that the previous release in the same prerelease line had.
-Removals are expected in a major release, so acknowledge intended ones in
+or Sass module that the previous release of the same major version had. Removals
+are expected in a major release, so acknowledge intended ones in
 `api-changes.json`:
 
 ```json
@@ -101,11 +101,12 @@ a separate React 18 install.
 
 Manual runs can still select an npm tag or an upstream tag or commit.
 
-When enabled in the official repo, `.github/workflows/update.yml` checks
-`v12-alpha` hourly. It can also receive a `carbon-published` event or run
-manually with a published alpha tag. It checks that all required packages are on
-npm, then opens or updates one PR with `carbon-release.json`, `.yarnrc.yml`, and
-`yarn.lock`. No update PR is needed when these files already match `main`.
+Carbon sends a `carbon-published` event after each v12 prerelease publish. The
+test workflow tests that release, and, when enabled in the official repo,
+`.github/workflows/update.yml` opens or updates one PR with
+`carbon-release.json`, `.yarnrc.yml`, and `yarn.lock`. The update workflow can
+also run manually with a published tag. It checks that all required packages are
+on npm, and no update PR is needed when these files already match `main`.
 
 For GitHub App setup, repository secrets, and upstream integration, see the
 [developer handbook](docs/developer-handbook.md). These instructions are for
